@@ -2,6 +2,34 @@
 
 Send screenshots from a laptop to the Mac mini so Hermes can look at them.
 
+<!-- network-map:start -->
+## Network map
+
+Scripts on a workstation upload a clipboard PNG over SSH to a receiving machine, through Tailscale. The receiver stores it in ~/screenshots and deletes PNGs older than 30 days.
+
+```mermaid
+flowchart LR
+  subgraph h_workstation["Workstation that runs the shot script"]
+    n_shot["shot upload script, Linux and Windows versions"]
+  end
+  subgraph h_receiver["Receiving machine that holds the screenshots"]
+    n_receive["screenshot-receive forced command"]
+    n_store[("~/screenshots folder of PNG files")]
+  end
+  n_shot -->|"SSH over Tailscale"| n_receive
+  n_receive -->|"writes PNG, deletes files older than 30 days"| n_store
+  classDef process fill:#e8f1ff,stroke:#3567b5,color:#10233f
+  classDef job fill:#fff4dd,stroke:#b07a12,color:#3a2700
+  classDef client fill:#eefbea,stroke:#3b8a2e,color:#12300c
+  classDef store fill:#f3ecff,stroke:#6a46b0,color:#24133f
+  classDef external fill:#f4f4f4,stroke:#777,color:#222,stroke-dasharray: 4 3
+  class n_shot,n_receive process
+  class n_store store
+```
+
+Boxes are processes in this repo, slanted boxes are scheduled or CI jobs, double boxes are clients, cylinders are data stores, and dashed rounded boxes are outside services. Each outer box is a host boundary. Every part cites a file and line in this repo, checked at commit `4b27b91`.
+<!-- network-map:end -->
+
 Press a hotkey. The image on your clipboard is uploaded over SSH (through Tailscale) to
 `~/screenshots/` on the Mac mini (`/Users/<user>/screenshots/`), and the remote path replaces your clipboard.
 Paste that path into the Hermes chat. A small notification confirms success or shows the error.
